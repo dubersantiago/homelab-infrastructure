@@ -1,0 +1,50 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform variables - may contain secrets
+*.tfvars
+*.tfvars.json
+
+# Ansible
+*.retry
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.crt
+
+# SOPS / age private keys
+keys.txt
+age-key.txt
+*.agekey
+
+# SSH
+.ssh/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Jenkins
+jenkins_home/
