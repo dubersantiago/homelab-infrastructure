@@ -13,7 +13,7 @@ provider "proxmox" {
 
   insecure = true
 }
-management@Management:~$ cat terraform/homelab/main.tf 
+
 resource "proxmox_virtual_environment_container" "cloudflare" {
   node_name = "pve01"
   vm_id     = 110
@@ -52,7 +52,7 @@ resource "proxmox_virtual_environment_container" "cloudflare" {
   }
 
   operating_system {
-    template_file_id = "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
+    template_file_id = var.debian_template
     type             = "debian"
   }
 }
