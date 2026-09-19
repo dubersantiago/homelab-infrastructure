@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        ansiColor('xterm')
+    }
+
     environment {
         TF_IN_AUTOMATION = 'true'
         TF_INPUT = 'false'
