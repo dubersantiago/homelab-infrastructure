@@ -47,7 +47,7 @@ pipeline {
                 dir('terraform/proxmox') {
                     withCredentials([
                         file(
-                            credentialsId: 'terraform-proxmox-tfvars',
+                            credentialsId: 'vars terraform',
                             variable: 'TFVARS_FILE'
                         )
                     ]) {
@@ -92,7 +92,7 @@ pipeline {
                 dir('terraform/proxmox') {
                     withCredentials([
                         file(
-                            credentialsId: 'terraform-proxmox-tfvars',
+                            credentialsId: 'vars terraform',
                             variable: 'TFVARS_FILE'
                         )
                     ]) {
