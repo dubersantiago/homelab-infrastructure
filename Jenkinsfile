@@ -8,7 +8,6 @@ pipeline {
     environment {
         TF_IN_AUTOMATION = 'true'
         TF_INPUT = 'false'
-        TF_WORKING_DIR = 'terraform/proxmox'
     }
 
     stages {
@@ -21,38 +20,90 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                dir("${TF_WORKING_DIR}") {
-                    sh 'terraform init -input=false'
+                dir('terraform/proxmox') {
+                    sh 'terraform init -input=false -no-color'
                 }
             }
         }
 
         stage('Terraform Format') {
             steps {
-                dir("${TF_WORKING_DIR}") {
-                    sh 'terraform fmt -check -recursive'
+                dir('terraform/proxmox') {
+                    sh 'terraform fmt -check -recursive -no-color'
                 }
             }
         }
 
         stage('Terraform Validate') {
             steps {
-                dir("${TF_WORKING_DIR}") {
-                    sh 'terraform validate'
+                dir('terraform/proxmox') {
+                    sh 'terraform validate -no-color'
                 }
             }
         }
 
         stage('Terraform Plan') {
             steps {
-                dir("${TF_WORKING_DIR}") {
+                dir('terraform/proxmox') {
                     withCredentials([
-                        file(credentialsId: 'vars terraform', variable: 'TFVARS_FILE')
+                        file(
+                            credentialsId: 'terraform-proxmox-tfvars',
+                            variable: 'TFVARS_FILE'
+                        )
                     ]) {
                         sh '''
                             cp "$TFVARS_FILE" terraform.tfvars
-                            terraform plan -input=false -no-color
-                            rm -f terraform.tfvars
+                            trap 'rm -f terraform.tfvars' EXIT
+
+                            terraform plan \
+                                -input=false \
+                                -no-color \
+                                -out=tfplan
+
+                            terraform show \
+                                -no-color \
+                                tfplan > tfplan.txt
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Archive Terraform Plan') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'terraform/proxmox/tfplan,terraform/proxmox/tfplan.txt',
+                    fingerprint: true
+                )
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                input(
+                    message: '¿Aplicar estos cambios de Terraform en Proxmox?',
+                    ok: 'Aplicar'
+                )
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                dir('terraform/proxmox') {
+                    withCredentials([
+                        file(
+                            credentialsId: 'terraform-proxmox-tfvars',
+                            variable: 'TFVARS_FILE'
+                        )
+                    ]) {
+                        sh '''
+                            cp "$TFVARS_FILE" terraform.tfvars
+                            trap 'rm -f terraform.tfvars' EXIT
+
+                            terraform apply \
+                                -input=false \
+                                -no-color \
+                                tfplan
                         '''
                     }
                 }
@@ -66,7 +117,7 @@ pipeline {
         }
 
         failure {
-            echo 'El pipeline falló. Revisa el stage que presentó el error.'
+            echo 'El pipeline falló. Revisa el stage correspondiente.'
         }
     }
 }
