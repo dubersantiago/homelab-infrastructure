@@ -46,7 +46,7 @@ pipeline {
         stage('Terraform Plan') {
             steps {
                 dir("${TF_WORKING_DIR}") {
-                    sh 'terraform plan -input=false'
+                    sh 'terraform plan -input=false -no-color'
                 }
             }
         }
