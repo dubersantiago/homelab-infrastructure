@@ -46,7 +46,15 @@ pipeline {
         stage('Terraform Plan') {
             steps {
                 dir("${TF_WORKING_DIR}") {
-                    sh 'terraform plan -input=false -no-color'
+                    withCredentials([
+                        file(credentialsId: 'vars terraform', variable: 'TFVARS_FILE')
+                    ]) {
+                        sh '''
+                            cp "$TFVARS_FILE" terraform.tfvars
+                            terraform plan -input=false -no-color
+                            rm -f terraform.tfvars
+                        '''
+                    }
                 }
             }
         }
