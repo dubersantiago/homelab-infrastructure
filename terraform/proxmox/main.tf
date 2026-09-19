@@ -1,19 +1,3 @@
-terraform {
-  required_providers {
-    proxmox = {
-      source  = "bpg/proxmox"
-      version = "~> 0.80"
-    }
-  }
-}
-
-provider "proxmox" {
-  endpoint  = var.proxmox_endpoint
-  api_token = var.proxmox_api_token
-
-  insecure = true
-}
-
 resource "proxmox_virtual_environment_container" "cloudflare" {
   node_name = "pve01"
   vm_id     = 110
