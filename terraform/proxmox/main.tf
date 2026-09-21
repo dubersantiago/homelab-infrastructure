@@ -27,7 +27,7 @@ resource "proxmox_virtual_environment_container" "cloudflare" {
   }
 
   memory {
-    dedicated = 512
+    dedicated = 1024
   }
 
   network_interface {
