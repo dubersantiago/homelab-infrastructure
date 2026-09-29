@@ -49,3 +49,8 @@ variable "debian_template" {
   description = "Template Debian utilizado para el contenedor"
   type        = string
 }
+
+variable "talos_cp_01_ip" {
+  description = "IP de talos-cp-01 (se configura en Talos, no en Terraform)"
+  type        = string
+}

@@ -38,3 +38,42 @@ moved {
   from = proxmox_virtual_environment_container.cloudflare
   to   = module.lxc["cloudflare"].proxmox_virtual_environment_container.this
 }
+
+# Máquinas virtuales. Para agregar una, añade una entrada a este mapa.
+# - iso: arranque desde ISO (Talos). template: ID de plantilla a clonar.
+# - cloud_init = true aplica ip/gateway/ssh_key con cloud-init; si es false,
+#   ip es solo informativa (la IP se configura dentro del SO).
+locals {
+  vms = {
+    talos-cp-01 = {
+      node_name  = "pve01"
+      vm_id      = 120
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/talosOs.iso"
+      template   = null
+      cloud_init = false
+      ip         = var.talos_cp_01_ip
+      ssh_key    = null
+    }
+  }
+}
+
+module "vm" {
+  source   = "../modules/proxmox-vm"
+  for_each = local.vms
+
+  name        = each.key
+  node_name   = each.value.node_name
+  vm_id       = each.value.vm_id
+  cores       = each.value.cores
+  memory      = each.value.memory
+  disk_size   = each.value.disk_size
+  iso_file_id = each.value.iso
+
+  template_vm_id = each.value.template
+  ip_address     = each.value.cloud_init ? each.value.ip : null
+  gateway        = each.value.cloud_init ? var.network_gateway : null
+  ssh_public_key = each.value.ssh_key
+}
