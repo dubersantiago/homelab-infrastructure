@@ -36,6 +36,7 @@ resource "proxmox_virtual_environment_vm" "this" {
   dynamic "cdrom" {
     for_each = var.iso_file_id == null ? [] : [var.iso_file_id]
     content {
+      enabled   = true
       file_id   = cdrom.value
       interface = "ide3"
     }
