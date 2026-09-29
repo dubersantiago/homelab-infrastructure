@@ -69,6 +69,17 @@ pipeline {
             }
         }
 
+        stage('Safety Check') {
+            steps {
+                sh '''
+                    if grep -E "will be destroyed|must be replaced" terraform/proxmox/tfplan.txt; then
+                        echo "El plan destruye o reemplaza recursos. Abortando."
+                        exit 1
+                    fi
+                '''
+            }
+        }
+
         stage('Archive Terraform Plan') {
             steps {
                 archiveArtifacts(
