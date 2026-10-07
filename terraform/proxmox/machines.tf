@@ -46,7 +46,7 @@ moved {
 locals {
   vms = {
     talos-cp-01 = {
-      node_name  = "pve01"
+      node_name  = "pve02"
       vm_id      = 120
       cores      = 2
       memory     = 2048
@@ -55,6 +55,18 @@ locals {
       template   = null
       cloud_init = false
       ip         = var.talos_cp_01_ip
+      ssh_key    = null
+    }
+    talos-worker-01 = {
+      node_name  = "pve02"
+      vm_id      = 121
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/talosOs.iso"
+      template   = null
+      cloud_init = false
+      ip         = var.talos_worker_01_ip
       ssh_key    = null
     }
   }
