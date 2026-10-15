@@ -78,7 +78,7 @@ locals {
       iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
       template   = null
       cloud_init = false
-      ip         = 192.168.1.80
+      ip         = "192.168.1.80"
       ssh_key    = null
     }
     VM-Minecraft = {
@@ -90,7 +90,7 @@ locals {
       iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
       template   = null
       cloud_init = false
-      ip         = 192.168.1.70
+      ip         = "192.168.1.70"
       ssh_key    = null
     }
   }
