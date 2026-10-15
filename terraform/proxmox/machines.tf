@@ -49,7 +49,7 @@ locals {
       node_name  = "pve02"
       vm_id      = 120
       cores      = 2
-      memory     = 2048
+      memory     = 3072
       disk_size  = 20
       iso        = "local:iso/talosOs.iso"
       template   = null
@@ -67,6 +67,30 @@ locals {
       template   = null
       cloud_init = false
       ip         = var.talos_worker_01_ip
+      ssh_key    = null
+    }
+    VM-Database = {
+      node_name  = "pve01"
+      vm_id      = 130
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
+      template   = null
+      cloud_init = false
+      ip         = 192.168.1.80
+      ssh_key    = null
+    }
+    VM-Minecraft = {
+      node_name  = "pve02"
+      vm_id      = 101
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
+      template   = null
+      cloud_init = false
+      ip         = 192.168.1.70
       ssh_key    = null
     }
   }
