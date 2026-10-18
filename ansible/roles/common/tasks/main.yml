@@ -1,0 +1,30 @@
+- name: Ver si cloud-init está instalado
+  ansible.builtin.stat:
+    path: /usr/bin/cloud-init
+  register: cloud_init_bin
+
+- name: Esperar a que cloud-init termine
+  ansible.builtin.command: cloud-init status --wait
+  changed_when: false
+  when: cloud_init_bin.stat.exists
+
+- name: Paquetes base
+  ansible.builtin.apt:
+    name: [curl, vim, htop, ufw, acl, ca-certificates]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Zona horaria
+  community.general.timezone:
+    name: America/Bogota
+
+- name: Permitir SSH antes de activar el firewall
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Activar firewall
+  community.general.ufw:
+    state: enabled

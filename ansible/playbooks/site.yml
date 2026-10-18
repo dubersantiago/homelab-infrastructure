@@ -1,0 +1,11 @@
+- name: Esperar a que las VMs respondan por SSH
+  hosts: all
+  gather_facts: false
+  tasks:
+    - ansible.builtin.wait_for_connection:
+        timeout: 300
+
+- name: Configuración común
+  hosts: all
+  become: true
+  roles: [common]

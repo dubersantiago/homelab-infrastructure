@@ -60,3 +60,19 @@ variable "talos_worker_01_ip" {
   type        = string
   default     = null
 }
+
+variable "vm_ssh_public_key" {
+  description = "Llave SSH pública que cloud-init instala en las VMs"
+  type        = string
+}
+
+variable "tailscale_ip" {
+  description = "IP del contenedor de Tailscale en formato CIDR"
+  type        = string
+}
+
+variable "tailscale_root_password" {
+  description = "Contraseña root del contenedor de Tailscale"
+  type        = string
+  sensitive   = true
+}

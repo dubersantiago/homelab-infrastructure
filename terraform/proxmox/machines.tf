@@ -10,10 +10,19 @@ locals {
       memory    = 1024
       disk_size = 8
     }
+    tailscale = {
+      node_name = "pve01"
+      vm_id     = 111
+      ip        = var.tailscale_ip
+      cores     = 1
+      memory    = 512
+      disk_size = 4
+    }
   }
 
   lxc_passwords = {
     cloudflare = var.cloudflare_root_password
+    tailscale  = var.tailscale_root_password
   }
 }
 
@@ -75,11 +84,11 @@ locals {
       cores      = 2
       memory     = 2048
       disk_size  = 20
-      iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
-      template   = null
-      cloud_init = false
+      iso        = null
+      template   = 9000
+      cloud_init = true
       ip         = "192.168.1.80"
-      ssh_key    = null
+      ssh_key    = var.vm_ssh_public_key
     }
     VM-Minecraft = {
       node_name  = "pve02"
@@ -87,11 +96,11 @@ locals {
       cores      = 2
       memory     = 2048
       disk_size  = 20
-      iso        = "local:iso/debian-13.6.0-amd64-netinst.iso"
-      template   = null
-      cloud_init = false
+      iso        = null
+      template   = 9001
+      cloud_init = true
       ip         = "192.168.1.70"
-      ssh_key    = null
+      ssh_key    = var.vm_ssh_public_key
     }
   }
 }
@@ -109,7 +118,7 @@ module "vm" {
   iso_file_id = each.value.iso
 
   template_vm_id = each.value.template
-  ip_address     = each.value.cloud_init ? each.value.ip : null
+  ip_address     = each.value.cloud_init ? "${each.value.ip}/24" : null
   gateway        = each.value.cloud_init ? var.network_gateway : null
   ssh_public_key = each.value.ssh_key
 }
