@@ -15,9 +15,9 @@ Documentación de la infraestructura del homelab. Cada archivo describe lo que *
 
 ## Pendientes generales
 
-- [ ] Ajustar el inventario de Ansible al usuario de cloud-init (`debian`) y a la llave `~/.ssh/homelab_ed25519` (ver [ansible.md](ansible.md)).
+- [x] Ajustar el inventario de Ansible al usuario de cloud-init (`debian`) y a la llave `~/.ssh/homelab_ed25519` (ver [ansible.md](ansible.md)).
 - [ ] Recrear `VM-Database` y `VM-Minecraft` desde las plantillas cloud-init y verificar acceso SSH.
-- [ ] Rol de Ansible para Minecraft.
-- [ ] Rol de Ansible para la base de datos (motor por decidir).
+- [x] Rol de Ansible para Minecraft (falta definir la URL del jar y ejecutarlo).
+- [ ] Rol de Ansible para la base de datos (MySQL).
 - [ ] Stage de Ansible en el `Jenkinsfile`.
 - [ ] Decidir dónde guardar el state de Terraform fuera del servidor de Jenkins (propuesta: Cloudflare R2).

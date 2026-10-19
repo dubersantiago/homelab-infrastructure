@@ -2,10 +2,16 @@
   hosts: all
   gather_facts: false
   tasks:
-    - ansible.builtin.wait_for_connection:
+    - name: Esperar conexión
+      ansible.builtin.wait_for_connection:
         timeout: 300
 
 - name: Configuración común
   hosts: all
   become: true
   roles: [common]
+
+- name: Servidor de Minecraft
+  hosts: minecraft
+  become: true
+  roles: [minecraft]

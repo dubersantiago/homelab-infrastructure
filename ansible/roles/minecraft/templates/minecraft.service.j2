@@ -1,0 +1,24 @@
+# Gestionado por Ansible (rol minecraft). Los cambios manuales se sobrescriben.
+[Unit]
+Description=Servidor de Minecraft
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ minecraft_user }}
+Group={{ minecraft_user }}
+WorkingDirectory={{ minecraft_dir }}
+ExecStart=/usr/bin/java -Xms{{ minecraft_memory }} -Xmx{{ minecraft_memory }} -jar server.jar nogui
+Restart=on-failure
+RestartSec=10
+# Al detenerse con SIGTERM el servidor guarda el mundo y sale con 143
+SuccessExitStatus=0 143
+TimeoutStopSec=60
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

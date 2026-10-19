@@ -1,0 +1,28 @@
+# Valores por defecto del rol. Se sobrescriben en inventory/group_vars/minecraft.yml
+
+minecraft_dir: /opt/minecraft
+minecraft_user: minecraft
+
+# Minecraft 26.x necesita Java 25
+minecraft_java_package: openjdk-25-jre-headless
+
+# URL del .jar del servidor (Paper, vanilla, Fabric...). Obligatoria.
+minecraft_jar_url: ""
+# Opcional: "sha256:<hash>". Vacío = sin verificación.
+minecraft_jar_checksum: ""
+
+# Heap de Java. La VM tiene 2 GB: el resto queda para el sistema y la JVM.
+minecraft_memory: 1280M
+
+# Debe ser true para que el servidor arranque (EULA de Mojang).
+minecraft_eula: false
+
+minecraft_port: 25565
+
+# Se escriben en server.properties. Las demás claves las genera el servidor.
+minecraft_properties:
+  motd: "Homelab"
+  max-players: 10
+  view-distance: 8
+  simulation-distance: 6
+  online-mode: true

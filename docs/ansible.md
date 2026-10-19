@@ -9,11 +9,14 @@ ansible/
 ├── ansible.cfg
 ├── requirements.yml          # colecciones necesarias
 ├── inventory/
-│   └── hosts.yml             # hosts y grupos
+│   ├── hosts.yml             # hosts y grupos
+│   └── group_vars/
+│       └── minecraft.yml     # variables del grupo minecraft
 ├── playbooks/
 │   └── site.yml              # playbook principal
 └── roles/
-    └── common/               # configuración base de todas las VMs
+    ├── common/               # configuración base de todas las VMs
+    └── minecraft/            # servidor de Minecraft
 ```
 
 Todos los comandos se ejecutan **desde `ansible/`**, para que se cargue `ansible.cfg`.
@@ -100,21 +103,48 @@ ansible-playbook playbooks/site.yml --limit minecraft
 
 Si `ping` falla, el problema es SSH (IP, usuario o llave). Si falla `whoami --become`, el usuario no tiene sudo.
 
-## Pendiente en el repo
+## Rol `minecraft`
 
-- [ ] `inventory/hosts.yml`: cambiar `ansible_user: <USUARIO_SSH>` por `debian`.
-- [ ] `ansible.cfg`: agregar `private_key_file = ~/.ssh/homelab_ed25519`.
-- [ ] `roles/common/tasks/main.yml`: con las plantillas cloud-init ya no hace falta comprobar si cloud-init existe. Además, `cloud-init status --wait` devuelve código `2` cuando termina con advertencias, y eso no debe fallar el playbook:
+Se aplica al grupo `minecraft` (`vm-minecraft`, 192.168.1.70).
 
-  ```yaml
-  - name: Esperar a que cloud-init termine
-    ansible.builtin.command: cloud-init status --wait
-    register: cloud_init
-    changed_when: false
-    failed_when: cloud_init.rc not in [0, 2]
-  ```
+1. Valida que `minecraft_jar_url` tenga valor y que `minecraft_eula` sea `true`; si no, falla antes de tocar la VM.
+2. Instala Java (`openjdk-25-jre-headless`: Minecraft 26.x necesita Java 25).
+3. Crea el usuario de servicio `minecraft` (sin shell) y el directorio `/opt/minecraft`.
+4. Descarga el jar con su nombre original (por ejemplo `paper-26.3-12.jar`) y apunta `server.jar` a él con un symlink. Al cambiar la URL se descarga la versión nueva y el servicio se reinicia.
+5. Escribe `eula.txt` y las claves de `minecraft_properties` en `server.properties` (las demás las genera el servidor).
+6. Instala el servicio systemd `minecraft`, abre 25565/tcp en ufw y arranca el servicio.
+
+### Variables (`inventory/group_vars/minecraft.yml`)
+
+| Variable | Por defecto | Uso |
+| --- | --- | --- |
+| `minecraft_jar_url` | `""` | URL del jar. **Obligatoria** |
+| `minecraft_jar_checksum` | `""` | Opcional, formato `sha256:<hash>` |
+| `minecraft_eula` | `false` | Debe ser `true` (EULA de Mojang) |
+| `minecraft_memory` | `1280M` | Heap de Java (`-Xms`/`-Xmx`). La VM tiene 2 GB |
+| `minecraft_java_package` | `openjdk-25-jre-headless` | Paquete de Java |
+| `minecraft_port` | `25565` | Puerto del servidor |
+| `minecraft_properties` | motd, max-players, view-distance, simulation-distance, online-mode | Claves de `server.properties` |
+
+La opción sugerida es **Paper**, porque consume menos recursos que vanilla con 2 GB de RAM (*sin confirmar*). El rol funciona con cualquier jar que se ejecute con `java -jar server.jar nogui`, así que cambiar de servidor solo implica cambiar la URL.
+
+### Actualizar de versión
+
+Cambiar `minecraft_jar_url` por la URL nueva y ejecutar:
+
+```bash
+ansible-playbook playbooks/site.yml --limit minecraft
+```
+
+### Operación
+
+```bash
+ssh debian@192.168.1.70
+sudo systemctl status minecraft
+sudo journalctl -u minecraft -f      # consola del servidor
+```
 
 ## Próximos roles
 
-- [ ] `minecraft`: Java 21, usuario de servicio, `server.jar`, servicio systemd, puerto 25565. La VM tiene 2 GB de RAM, así que el servidor debe usar alrededor de 1.5 GB. Tipo de servidor (vanilla, Paper…) por decidir.
-- [ ] Base de datos: motor por decidir.
+- [ ] Base de datos (MySQL) para `vm-db`.
+- [ ] Respaldo del mundo de Minecraft (`/opt/minecraft`).

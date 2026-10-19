@@ -1,0 +1,16 @@
+# Variables del rol minecraft para el grupo "minecraft".
+# Todas las opciones disponibles están en roles/minecraft/defaults/main.yml
+
+# URL del jar de Paper: en https://papermc.io/downloads/paper, clic derecho
+# en el botón de descarga de la versión estable → "Copiar dirección del enlace".
+minecraft_jar_url: ""
+
+# Pon true si aceptas el EULA de Mojang: https://aka.ms/MinecraftEULA
+minecraft_eula: false
+
+minecraft_properties:
+  motd: "Homelab"
+  max-players: 10
+  view-distance: 8
+  simulation-distance: 6
+  online-mode: true
