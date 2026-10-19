@@ -1,12 +1,8 @@
-- name: Ver si cloud-init está instalado
-  ansible.builtin.stat:
-    path: /usr/bin/cloud-init
-  register: cloud_init_bin
-
 - name: Esperar a que cloud-init termine
   ansible.builtin.command: cloud-init status --wait
+  register: common_cloud_init
   changed_when: false
-  when: cloud_init_bin.stat.exists
+  failed_when: common_cloud_init.rc not in [0, 2]
 
 - name: Paquetes base
   ansible.builtin.apt:

@@ -9,3 +9,8 @@
   hosts: all
   become: true
   roles: [common]
+
+- name: Servidor de Minecraft
+  hosts: minecraft
+  become: true
+  roles: [minecraft]

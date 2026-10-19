@@ -1,0 +1,92 @@
+- name: Validar variables obligatorias
+  ansible.builtin.assert:
+    that:
+      - minecraft_jar_url | length > 0
+      - minecraft_eula | bool
+    fail_msg: "Define minecraft_jar_url y minecraft_eula: true en inventory/group_vars/minecraft.yml"
+    
+- name: Instalar Java
+  ansible.builtin.apt:
+    name: "{{ minecraft_java_package }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Crear el grupo minecraft
+  ansible.builtin.group:
+    name: "{{ minecraft_user }}"
+    system: true
+
+- name: Crear el usuario minecraft
+  ansible.builtin.user:
+    name: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    system: true
+    home: "{{ minecraft_dir }}"
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Crear la carpeta del servidor
+  ansible.builtin.file:
+    path: "{{ minecraft_dir }}"
+    state: directory
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    mode: "0750"
+
+- name: Descargar el servidor
+  ansible.builtin.get_url:
+    url: "{{ minecraft_jar_url }}"
+    dest: "{{ minecraft_dir }}/{{ minecraft_jar_url | basename }}"
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    mode: "0640"
+
+- name: Apuntar server.jar a la versión descargada
+  ansible.builtin.file:
+    src: "{{ minecraft_jar_url | basename }}"
+    dest: "{{ minecraft_dir }}/server.jar"
+    state: link
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+  notify: Reiniciar minecraft
+
+- name: Aceptar el EULA
+  ansible.builtin.copy:
+    dest: "{{ minecraft_dir }}/eula.txt"
+    content: "eula={{ minecraft_eula | lower }}\n"
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    mode: "0640"
+
+- name: Configurar server.properties
+  ansible.builtin.lineinfile:
+    path: "{{ minecraft_dir }}/server.properties"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    mode: "0640"
+  loop: "{{ minecraft_properties | dict2items }}"
+  notify: Reiniciar minecraft
+
+- name: Instalar el servicio systemd
+  ansible.builtin.template:
+    src: minecraft.service.j2
+    dest: /etc/systemd/system/minecraft.service
+    mode: "0644"
+  notify: Reiniciar minecraft
+
+- name: Abrir el puerto de Minecraft
+  community.general.ufw:
+    rule: allow
+    port: "{{ minecraft_port }}"
+    proto: tcp
+
+- name: Habilitar y arrancar el servicio
+  ansible.builtin.systemd_service:
+    name: minecraft
+    enabled: true
+    state: started
+    daemon_reload: true

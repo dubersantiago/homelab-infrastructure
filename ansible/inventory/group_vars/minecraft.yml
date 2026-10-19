@@ -1,0 +1,10 @@
+minecraft_jar_url: "https://fill-data.papermc.io/v1/objects/a0a58f532f08054ea92eb916d3edb6ed3c86429d77175317304f6e995cce9968/paper-26.3-205.jar"
+minecraft_eula: true
+
+minecraft_properties:
+  motd: "Homelab"
+  max-players: "10"
+  view-distance: "8"
+  simulation-distance: "6"
+  online-mode: "false"
+  server-port: "{{ minecraft_port }}"

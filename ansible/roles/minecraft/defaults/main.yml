@@ -1,0 +1,15 @@
+minecraft_dir: /opt/minecraft
+minecraft_user: minecraft
+minecraft_java_package: openjdk-25-jre-headless
+minecraft_jar_url: ""
+minecraft_memory: 1280M
+minecraft_eula: false
+minecraft_port: 25565
+
+minecraft_properties:
+  motd: "Homelab"
+  max-players: "10"
+  view-distance: "8"
+  simulation-distance: "6"
+  online-mode: "true"
+  server-port: "{{ minecraft_port }}"
