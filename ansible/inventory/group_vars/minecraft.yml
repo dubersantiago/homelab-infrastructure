@@ -4,7 +4,7 @@ minecraft_eula: true
 minecraft_properties:
   motd: "Homelab"
   max-players: "10"
-  view-distance: "8"
-  simulation-distance: "6"
-  online-mode: "false"
+  view-distance: "6"
+  simulation-distance: "4"
+  online-mode: "true"
   server-port: "{{ minecraft_port }}"
