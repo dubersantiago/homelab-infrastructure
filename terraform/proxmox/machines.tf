@@ -54,11 +54,35 @@ moved {
 #   ip es solo informativa (la IP se configura dentro del SO).
 locals {
   vms = {
+    talos-cp-03 = {
+      node_name  = "pve01"
+      vm_id      = 122
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/talosOs.iso"
+      template   = null
+      cloud_init = false
+      ip         = var.talos_cp_03_ip
+      ssh_key    = null
+    }
+    talos-worker-03 = {
+      node_name  = "pve01"
+      vm_id      = 123
+      cores      = 2
+      memory     = 2048
+      disk_size  = 20
+      iso        = "local:iso/talosOs.iso"
+      template   = null
+      cloud_init = false
+      ip         = var.talos_worker_03_ip
+      ssh_key    = null
+    }
     talos-cp-01 = {
       node_name  = "pve02"
       vm_id      = 120
       cores      = 2
-      memory     = 3072
+      memory     = 2048
       disk_size  = 20
       iso        = "local:iso/talosOs.iso"
       template   = null
@@ -106,7 +130,7 @@ locals {
       node_name  = "pve03"
       vm_id      = 122
       cores      = 2
-      memory     = 3072
+      memory     = 2048
       disk_size  = 20
       iso        = "local:iso/talosOs.iso"
       template   = null
