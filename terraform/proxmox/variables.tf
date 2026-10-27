@@ -55,8 +55,19 @@ variable "talos_cp_01_ip" {
   type        = string
 }
 
+variable "talos_cp_02_ip" {
+  description = "IP de talos-cp-02 (se configura en Talos, no en Terraform)"
+  type        = string
+}
+
 variable "talos_worker_01_ip" {
   description = "IP de talos-worker-01 (se configura en Talos, no en Terraform)"
+  type        = string
+  default     = null
+}
+
+variable "talos_worker_02_ip" {
+  description = "IP de talos-worker-02 (se configura en Talos, no en Terraform)"
   type        = string
   default     = null
 }

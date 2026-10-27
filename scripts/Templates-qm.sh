@@ -1,6 +1,6 @@
 # cambia el id 9001 por el id que quieras usar para la plantilla
 
-id=9001
+id=9002
 
 cd /root
 wget https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
