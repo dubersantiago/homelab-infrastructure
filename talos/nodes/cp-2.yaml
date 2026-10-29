@@ -1,0 +1,16 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: talos-cp-2
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: ens18
+addresses:
+  - address: 192.168.1.63/24
+routes:
+  - gateway: 192.168.1.1
+---
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 192.168.1.60
+link: ens18
