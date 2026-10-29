@@ -56,7 +56,7 @@ locals {
   vms = {
     talos-cp-03 = {
       node_name  = "pve01"
-      vm_id      = 122
+      vm_id      = 124
       cores      = 2
       memory     = 2048
       disk_size  = 20
@@ -68,7 +68,7 @@ locals {
     }
     talos-worker-03 = {
       node_name  = "pve01"
-      vm_id      = 123
+      vm_id      = 125
       cores      = 2
       memory     = 2048
       disk_size  = 20
