@@ -93,7 +93,7 @@ locals {
     talos-worker-01 = {
       node_name  = "pve02"
       vm_id      = 121
-      cores      = 2
+      cores      = 4
       memory     = 2048
       disk_size  = 20
       iso        = "local:iso/talosOs.iso"
@@ -141,7 +141,7 @@ locals {
     talos-worker-02 = {
       node_name  = "pve03"
       vm_id      = 123
-      cores      = 2
+      cores      = 4
       memory     = 2048
       disk_size  = 20
       iso        = "local:iso/talosOs.iso"
