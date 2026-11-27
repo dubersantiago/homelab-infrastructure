@@ -45,7 +45,8 @@
     - name: Guardar la secret key del agente
       ansible.builtin.copy:
         dest: "{{ playit_secret_path }}"
-        content: 'secret_key = "{{ playit_exchange.stdout_lines | last | trim }}"{{ "\n" }}'
+        content: |
+          secret_key = "{{ playit_exchange.stdout_lines | last | trim }}"
         owner: playit
         group: playit
         mode: "0600"
