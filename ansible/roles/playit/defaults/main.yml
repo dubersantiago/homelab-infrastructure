@@ -1,0 +1,8 @@
+playit_repo_key_url: https://playit-cloud.github.io/ppa/key.gpg
+playit_repo: https://playit-cloud.github.io/ppa/data
+
+# Ruta que lee el servicio playit del paquete (--secret-path).
+playit_secret_path: /etc/playit/playit.toml
+
+# Segundos que el playbook espera a que apruebes el agente en playit.gg.
+playit_claim_timeout: 900

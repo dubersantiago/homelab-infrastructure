@@ -6,5 +6,6 @@ minecraft_properties:
   max-players: "10"
   view-distance: "6"
   simulation-distance: "4"
-  online-mode: "true"
+  online-mode: "false"
+  white-list: "false"
   server-port: "{{ minecraft_port }}"

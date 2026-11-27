@@ -1,0 +1,59 @@
+- name: Añadir el repositorio de playit
+  ansible.builtin.deb822_repository:
+    name: playit-cloud
+    types: deb
+    uris: "{{ playit_repo }}"
+    suites: "./"
+    signed_by: "{{ playit_repo_key_url }}"
+    state: present
+
+- name: Instalar playit
+  ansible.builtin.apt:
+    name: playit
+    state: present
+    install_recommends: false
+    update_cache: true
+
+- name: Comprobar si el agente ya tiene secret key
+  ansible.builtin.stat:
+    path: "{{ playit_secret_path }}"
+  register: playit_secret_file
+
+- name: Vincular el agente a la cuenta de playit.gg
+  when: not playit_secret_file.stat.exists
+  block:
+    - name: Generar el claim code
+      ansible.builtin.command: playit claim generate
+      register: playit_claim
+      changed_when: false
+
+    - name: Mostrar el enlace de aprobación
+      ansible.builtin.debug:
+        msg:
+          - "Abre este enlace y aprueba el agente (tienes {{ playit_claim_timeout }} s):"
+          - "https://playit.gg/claim/{{ playit_claim.stdout | trim }}"
+          - "Claim code: {{ playit_claim.stdout | trim }}"
+
+    # Bloquea hasta que el agente se aprueba en la web; la última línea de stdout es la secret key.
+    - name: Esperar la aprobación y obtener la secret key
+      ansible.builtin.command: "playit claim exchange {{ playit_claim.stdout | trim }}"
+      register: playit_exchange
+      timeout: "{{ playit_claim_timeout }}"
+      changed_when: false
+      no_log: true
+
+    - name: Guardar la secret key del agente
+      ansible.builtin.copy:
+        dest: "{{ playit_secret_path }}"
+        content: 'secret_key = "{{ playit_exchange.stdout_lines | last | trim }}"{{ "\n" }}'
+        owner: playit
+        group: playit
+        mode: "0600"
+      no_log: true
+      notify: Reiniciar playit
+
+- name: Habilitar y arrancar playit
+  ansible.builtin.systemd_service:
+    name: playit
+    enabled: true
+    state: started

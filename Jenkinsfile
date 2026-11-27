@@ -120,6 +120,26 @@ pipeline {
                 }
             }
         }
+
+        stage('Ansible') {
+            steps {
+                dir('ansible') {
+                    withCredentials([
+                        sshUserPrivateKey(
+                            credentialsId: 'homelab-ssh',
+                            keyFileVariable: 'SSH_KEY'
+                        )
+                    ]) {
+                        sh '''
+                            ansible-galaxy collection install -r requirements.yml
+
+                            ansible-playbook playbooks/site.yml \
+                                --private-key "$SSH_KEY"
+                        '''
+                    }
+                }
+            }
+        }
     }
 
     post {

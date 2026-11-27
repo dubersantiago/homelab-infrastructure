@@ -1,0 +1,4 @@
+- name: Reiniciar playit
+  ansible.builtin.systemd_service:
+    name: playit
+    state: restarted

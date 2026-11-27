@@ -13,4 +13,4 @@
 - name: Servidor de Minecraft
   hosts: minecraft
   become: true
-  roles: [minecraft]
+  roles: [minecraft, playit]
