@@ -67,7 +67,7 @@ locals {
       ssh_key    = null
     }
     talos-worker-03 = {
-      node_name  = "pve01"
+      node_name      = "pve01"
       vm_id          = 125
       cores          = 2
       memory         = 2048
@@ -92,7 +92,7 @@ locals {
       ssh_key    = null
     }
     talos-worker-01 = {
-      node_name  = "pve02"
+      node_name      = "pve02"
       vm_id          = 121
       cores          = 4
       memory         = 2048
@@ -141,7 +141,7 @@ locals {
       ssh_key    = null
     }
     talos-worker-02 = {
-      node_name  = "pve03"
+      node_name      = "pve03"
       vm_id          = 123
       cores          = 4
       memory         = 2048
