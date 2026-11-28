@@ -30,6 +30,17 @@ resource "proxmox_virtual_environment_vm" "this" {
     file_format  = "raw"
   }
 
+  # Segundo disco opcional (datos). Solo se crea si data_disk_size no es null.
+  dynamic "disk" {
+    for_each = var.data_disk_size == null ? [] : [var.data_disk_size]
+    content {
+      datastore_id = var.datastore_id
+      interface    = "scsi1"
+      size         = disk.value
+      file_format  = "raw"
+    }
+  }
+
   network_device {
     bridge = var.bridge
   }

@@ -68,15 +68,16 @@ locals {
     }
     talos-worker-03 = {
       node_name  = "pve01"
-      vm_id      = 125
-      cores      = 2
-      memory     = 2048
-      disk_size  = 20
-      iso        = "local:iso/talosOs.iso"
-      template   = null
-      cloud_init = false
-      ip         = var.talos_worker_03_ip
-      ssh_key    = null
+      vm_id          = 125
+      cores          = 2
+      memory         = 2048
+      disk_size      = 20
+      data_disk_size = 50
+      iso            = "local:iso/talosOs.iso"
+      template       = null
+      cloud_init     = false
+      ip             = var.talos_worker_03_ip
+      ssh_key        = null
     }
     talos-cp-01 = {
       node_name  = "pve02"
@@ -92,15 +93,16 @@ locals {
     }
     talos-worker-01 = {
       node_name  = "pve02"
-      vm_id      = 121
-      cores      = 4
-      memory     = 2048
-      disk_size  = 20
-      iso        = "local:iso/talosOs.iso"
-      template   = null
-      cloud_init = false
-      ip         = var.talos_worker_01_ip
-      ssh_key    = null
+      vm_id          = 121
+      cores          = 4
+      memory         = 2048
+      disk_size      = 20
+      data_disk_size = 50
+      iso            = "local:iso/talosOs.iso"
+      template       = null
+      cloud_init     = false
+      ip             = var.talos_worker_01_ip
+      ssh_key        = null
     }
     VM-Minecraft = {
       node_name  = "pve02"
@@ -140,15 +142,16 @@ locals {
     }
     talos-worker-02 = {
       node_name  = "pve03"
-      vm_id      = 123
-      cores      = 4
-      memory     = 2048
-      disk_size  = 20
-      iso        = "local:iso/talosOs.iso"
-      template   = null
-      cloud_init = false
-      ip         = var.talos_worker_01_ip
-      ssh_key    = null
+      vm_id          = 123
+      cores          = 4
+      memory         = 2048
+      disk_size      = 20
+      data_disk_size = 50
+      iso            = "local:iso/talosOs.iso"
+      template       = null
+      cloud_init     = false
+      ip             = var.talos_worker_01_ip
+      ssh_key        = null
     }
   }
 }
@@ -169,4 +172,5 @@ module "vm" {
   ip_address     = each.value.cloud_init ? "${each.value.ip}/24" : null
   gateway        = each.value.cloud_init ? var.network_gateway : null
   ssh_public_key = each.value.ssh_key
+  data_disk_size = try(each.value.data_disk_size, null)
 }

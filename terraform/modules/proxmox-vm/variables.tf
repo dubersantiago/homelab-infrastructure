@@ -81,3 +81,9 @@ variable "agent_enabled" {
   type        = bool
   default     = false
 }
+
+variable "data_disk_size" {
+  description = "Tamaño en GB de un segundo disco (scsi1) para datos, p. ej. Longhorn. Null = sin disco extra"
+  type        = number
+  default     = null
+}

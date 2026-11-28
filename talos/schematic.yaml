@@ -1,0 +1,6 @@
+# Extensiones de la imagen de Talos (Image Factory). Documenta el schematic usado.
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools        # Longhorn: iscsid / iscsiadm
+      - siderolabs/util-linux-tools   # Longhorn: fstrim
