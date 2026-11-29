@@ -13,7 +13,7 @@ Cluster `homelab` sobre Talos Linux, en VMs de Proxmox creadas por Terraform des
 
 - Endpoint del API: `https://192.168.1.60:6443`. La `192.168.1.60` es una VIP de capa 2 (`Layer2VIPConfig`) sobre `ens18` de los control planes.
 - Disco de instalación: `/dev/sda`.
-- Disco de datos de los workers: `/dev/sdb`, montado en `/var/mnt/longhorn` para Longhorn.
+- Disco de datos de los workers: `/dev/sdb`, montado en `/var/mnt/longhorn` para Longhorn (en Helm: `defaultSettings.defaultDataPath=/var/mnt/longhorn`).
 - Gateway: `192.168.1.1`.
 
 ## Estructura
@@ -24,7 +24,6 @@ talos/
 ├── schematic.yaml               # extensiones de la imagen (Image Factory)
 ├── patches/
 │   ├── common.yaml              # elimina el HostnameConfig generado
-│   ├── longhorn-kubelet.yaml    # workers: bind mount de /var/mnt/longhorn en el kubelet
 │   └── longhorn-volume.yaml     # workers: UserVolumeConfig que formatea y monta /dev/sdb
 ├── nodes/
 │   ├── cp-1.yaml                # hostname, IP y VIP de cada control plane
@@ -58,7 +57,7 @@ El script:
 
 1. Ejecuta `talosctl gen config` con `secrets.yaml` (así las configuraciones regeneradas siguen siendo válidas para el mismo cluster) y con `--install-image "$INSTALL_IMAGE"`.
 2. Para cada `nodes/cp-*.yaml` aplica `patches/common.yaml` y el archivo del nodo sobre `controlplane.yaml`.
-3. Para cada `nodes/worker-*.yaml` aplica `patches/common.yaml`, `patches/longhorn-kubelet.yaml`, `patches/longhorn-volume.yaml` y el archivo del nodo sobre `worker.yaml`.
+3. Para cada `nodes/worker-*.yaml` aplica `patches/common.yaml`, `patches/longhorn-volume.yaml` y el archivo del nodo sobre `worker.yaml`. No hace falta montar `/var/mnt/longhorn` en el kubelet: Talos (v1.14) propaga los user volumes al contenedor del kubelet automáticamente.
 4. Deja el resultado en `_out/<nodo>.yaml`.
 
 ## Upgrade / aplicar cambios

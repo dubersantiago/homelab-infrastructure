@@ -34,7 +34,6 @@ for f in nodes/worker-*.yaml; do
   name=$(basename "$f" .yaml)
   talosctl machineconfig patch _out/worker.yaml \
     --patch @patches/common.yaml \
-    --patch @patches/longhorn-kubelet.yaml \
     --patch @patches/longhorn-volume.yaml \
     --patch @"$f" \
     -o "_out/$name.yaml"
