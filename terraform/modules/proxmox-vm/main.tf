@@ -87,7 +87,8 @@ resource "proxmox_virtual_environment_vm" "this" {
   }
 
   lifecycle {
-    prevent_destroy = true
+    # TEMPORAL: desactivado para retirar pve03. Volver a true tras el apply.
+    prevent_destroy = false
     ignore_changes  = [cdrom]
   }
 }

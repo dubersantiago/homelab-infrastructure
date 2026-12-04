@@ -72,9 +72,9 @@ pipeline {
         stage('Safety Check') {
             steps {
                 sh '''
+                    # TEMPORAL: no aborta, para retirar pve03. Restaurar el exit 1 tras el apply.
                     if grep -E "will be destroyed|must be replaced" terraform/proxmox/tfplan.txt; then
-                        echo "El plan destruye o reemplaza recursos. Abortando."
-                        exit 1
+                        echo "AVISO: el plan destruye o reemplaza recursos (Safety Check desactivado temporalmente)."
                     fi
                 '''
             }
