@@ -95,7 +95,7 @@ locals {
       node_name      = "pve02"
       vm_id          = 121
       cores          = 4
-      memory         = 2048
+      memory         = 4096
       disk_size      = 20
       data_disk_size = 50
       iso            = "local:iso/talosOs.iso"
@@ -115,43 +115,6 @@ locals {
       cloud_init = true
       ip         = "192.168.1.70"
       ssh_key    = var.vm_ssh_public_key
-    }
-    VM-Database = {
-      node_name  = "pve03"
-      vm_id      = 130
-      cores      = 2
-      memory     = 2048
-      disk_size  = 20
-      iso        = null
-      template   = 9000
-      cloud_init = true
-      ip         = "192.168.1.80"
-      ssh_key    = var.vm_ssh_public_key
-    }
-    talos-cp-02 = {
-      node_name  = "pve03"
-      vm_id      = 122
-      cores      = 2
-      memory     = 2048
-      disk_size  = 20
-      iso        = "local:iso/talosOs.iso"
-      template   = null
-      cloud_init = false
-      ip         = var.talos_cp_02_ip
-      ssh_key    = null
-    }
-    talos-worker-02 = {
-      node_name      = "pve03"
-      vm_id          = 123
-      cores          = 4
-      memory         = 2048
-      disk_size      = 20
-      data_disk_size = 50
-      iso            = "local:iso/talosOs.iso"
-      template       = null
-      cloud_init     = false
-      ip             = var.talos_worker_01_ip
-      ssh_key        = null
     }
   }
 }

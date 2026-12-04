@@ -5,10 +5,8 @@ Cluster `homelab` sobre Talos Linux, en VMs de Proxmox creadas por Terraform des
 | Nodo (Talos) | VM (Terraform) | ID | Nodo Proxmox | IP | Disco de datos |
 | --- | --- | --- | --- | --- | --- |
 | `talos-cp-1` | `talos-cp-01` | 120 | pve02 | 192.168.1.61 | — |
-| `talos-cp-2` | `talos-cp-02` | 122 | pve03 | 192.168.1.63 | — |
 | `talos-cp-3` | `talos-cp-03` | 124 | pve01 | 192.168.1.64 | — |
 | `talos-worker-1` | `talos-worker-01` | 121 | pve02 | 192.168.1.62 | 50 GB (`scsi1`) |
-| `talos-worker-2` | `talos-worker-02` | 123 | pve03 | 192.168.1.65 | 50 GB (`scsi1`) |
 | `talos-worker-3` | `talos-worker-03` | 125 | pve01 | 192.168.1.66 | 50 GB (`scsi1`) |
 
 - Endpoint del API: `https://192.168.1.60:6443`. La `192.168.1.60` es una VIP de capa 2 (`Layer2VIPConfig`) sobre `ens18` de los control planes.
@@ -27,10 +25,8 @@ talos/
 │   └── longhorn-volume.yaml     # workers: UserVolumeConfig que formatea y monta /dev/sdb
 ├── nodes/
 │   ├── cp-1.yaml                # hostname, IP y VIP de cada control plane
-│   ├── cp-2.yaml
 │   ├── cp-3.yaml
 │   ├── worker-1.yaml            # hostname e IP de cada worker
-│   ├── worker-2.yaml
 │   └── worker-3.yaml
 ├── secrets.yaml                 # NO versionado
 └── _out/                        # NO versionado: configs, talosconfig, kubeconfig
@@ -67,7 +63,7 @@ Hacerlo después del `terraform apply`, para que el disco `sdb` ya exista en los
 ```bash
 ./talos/generate.sh
 
-# Ejemplo con talos-worker-1 (repetir con 192.168.1.65 y 192.168.1.66)
+# Ejemplo con talos-worker-1 (repetir con 192.168.1.66)
 talosctl -n 192.168.1.62 apply-config -f talos/_out/worker-1.yaml
 talosctl -n 192.168.1.62 upgrade --image "<INSTALL_IMAGE>"   # reinicia el nodo
 
