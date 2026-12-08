@@ -102,14 +102,14 @@
 - name: Descargar los mods
   ansible.builtin.get_url:
     url: "{{ item.url }}"
-    dest: "{{ minecraft_dir }}/mods/{{ item.url | basename }}"
+    dest: "{{ minecraft_dir }}/mods/{{ item.url | basename | urldecode }}"
     checksum: "sha1:{{ item.sha1 }}"
     owner: "{{ minecraft_user }}"
     group: "{{ minecraft_user }}"
     mode: "0640"
   loop: "{{ minecraft_mods | selectattr('url', 'defined') }}"
   loop_control:
-    label: "{{ item.url | basename }}"
+    label: "{{ item.url | basename | urldecode }}"
   notify: Reiniciar minecraft
 
 - name: Copiar los mods incluidos en el rol
@@ -136,7 +136,7 @@
     state: absent
   loop: >-
     {{ minecraft_mods_found.files | map(attribute='path') | map('basename')
-       | difference(minecraft_mods | map(attribute='url', default='') | map('basename')
+       | difference(minecraft_mods | map(attribute='url', default='') | map('basename') | map('urldecode')
                     | union(minecraft_mods | map(attribute='src', default='') | map('basename')))
        | map('regex_replace', '^', minecraft_dir ~ '/mods/') }}
   notify: Reiniciar minecraft
