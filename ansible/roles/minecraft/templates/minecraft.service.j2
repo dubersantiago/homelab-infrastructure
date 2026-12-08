@@ -8,7 +8,11 @@ Wants=network-online.target
 User={{ minecraft_user }}
 Group={{ minecraft_user }}
 WorkingDirectory={{ minecraft_dir }}
-ExecStart=/usr/bin/java -Xms{{ minecraft_memory }} -Xmx{{ minecraft_memory }} -jar server.jar nogui
+{% if minecraft_forge_version %}
+ExecStart={{ minecraft_java_bin }} -Xms{{ minecraft_memory }} -Xmx{{ minecraft_memory }} @libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/unix_args.txt nogui
+{% else %}
+ExecStart={{ minecraft_java_bin }} -Xms{{ minecraft_memory }} -Xmx{{ minecraft_memory }} -jar server.jar nogui
+{% endif %}
 Restart=on-failure
 RestartSec=10
 SuccessExitStatus=0 143

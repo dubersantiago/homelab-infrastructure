@@ -57,8 +57,8 @@ locals {
     VM-Minecraft = {
       node_name  = "pve02"
       vm_id      = 101
-      cores      = 2
-      memory     = 2048
+      cores      = 4
+      memory     = 4096
       disk_size  = 20
       iso        = null
       template   = 9001

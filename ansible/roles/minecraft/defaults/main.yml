@@ -1,10 +1,20 @@
 minecraft_dir: /opt/minecraft
 minecraft_user: minecraft
 minecraft_java_package: openjdk-25-jre-headless
+minecraft_java_bin: /usr/bin/java
+# Añade el repo apt de Adoptium (Temurin) para versiones de Java que Debian no trae.
+minecraft_adoptium_repo: false
 minecraft_jar_url: ""
+# Versión de Forge (p. ej. "1.20.1-47.4.10"). Si se define, se instala Forge
+# y se ignora minecraft_jar_url.
+minecraft_forge_version: ""
 minecraft_memory: 1280M
 minecraft_eula: false
 minecraft_port: 25565
+
+# Mods de la carpeta mods/. Cada entrada lleva url + sha1 (se descarga) o
+# src (archivo en files/ del rol). Los .jar que no estén en la lista se borran.
+minecraft_mods: []
 
 minecraft_properties:
   motd: "Homelab"

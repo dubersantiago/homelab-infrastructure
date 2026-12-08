@@ -1,10 +1,27 @@
 - name: Validar variables obligatorias
   ansible.builtin.assert:
     that:
-      - minecraft_jar_url | length > 0
+      - (minecraft_jar_url | length > 0) or (minecraft_forge_version | length > 0)
       - minecraft_eula | bool
-    fail_msg: "Define minecraft_jar_url y minecraft_eula: true en inventory/group_vars/minecraft.yml"
-    
+    fail_msg: "Define minecraft_jar_url (o minecraft_forge_version) y minecraft_eula: true en inventory/group_vars/minecraft.yml"
+
+- name: Añadir el repositorio de Adoptium
+  ansible.builtin.deb822_repository:
+    name: adoptium
+    types: deb
+    uris: https://packages.adoptium.net/artifactory/deb
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: https://packages.adoptium.net/artifactory/api/gpg/key/public
+    state: present
+  register: minecraft_adoptium
+  when: minecraft_adoptium_repo | bool
+
+- name: Actualizar la caché de apt tras añadir el repositorio
+  ansible.builtin.apt:
+    update_cache: true
+  when: minecraft_adoptium is changed
+
 - name: Instalar Java
   ansible.builtin.apt:
     name: "{{ minecraft_java_package }}"
@@ -34,21 +51,94 @@
     group: "{{ minecraft_user }}"
     mode: "0750"
 
-- name: Descargar el servidor
+- name: Servidor desde un jar (vanilla, Paper…)
+  when: minecraft_forge_version | length == 0
+  block:
+    - name: Descargar el servidor
+      ansible.builtin.get_url:
+        url: "{{ minecraft_jar_url }}"
+        dest: "{{ minecraft_dir }}/{{ minecraft_jar_url | basename }}"
+        owner: "{{ minecraft_user }}"
+        group: "{{ minecraft_user }}"
+        mode: "0640"
+
+    - name: Apuntar server.jar a la versión descargada
+      ansible.builtin.file:
+        src: "{{ minecraft_jar_url | basename }}"
+        dest: "{{ minecraft_dir }}/server.jar"
+        state: link
+        owner: "{{ minecraft_user }}"
+        group: "{{ minecraft_user }}"
+      notify: Reiniciar minecraft
+
+- name: Servidor Forge
+  when: minecraft_forge_version | length > 0
+  block:
+    - name: Descargar el instalador de Forge
+      ansible.builtin.get_url:
+        url: "https://maven.minecraftforge.net/net/minecraftforge/forge/{{ minecraft_forge_version }}/forge-{{ minecraft_forge_version }}-installer.jar"
+        dest: "{{ minecraft_dir }}/forge-{{ minecraft_forge_version }}-installer.jar"
+        owner: "{{ minecraft_user }}"
+        group: "{{ minecraft_user }}"
+        mode: "0640"
+
+    # Descarga las librerías y el servidor vanilla; genera unix_args.txt.
+    - name: Instalar el servidor Forge
+      ansible.builtin.command:
+        cmd: "{{ minecraft_java_bin }} -jar forge-{{ minecraft_forge_version }}-installer.jar --installServer"
+        chdir: "{{ minecraft_dir }}"
+        creates: "{{ minecraft_dir }}/libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/unix_args.txt"
+      become_user: "{{ minecraft_user }}"
+      notify: Reiniciar minecraft
+
+- name: Crear la carpeta de mods
+  ansible.builtin.file:
+    path: "{{ minecraft_dir }}/mods"
+    state: directory
+    owner: "{{ minecraft_user }}"
+    group: "{{ minecraft_user }}"
+    mode: "0750"
+
+- name: Descargar los mods
   ansible.builtin.get_url:
-    url: "{{ minecraft_jar_url }}"
-    dest: "{{ minecraft_dir }}/{{ minecraft_jar_url | basename }}"
+    url: "{{ item.url }}"
+    dest: "{{ minecraft_dir }}/mods/{{ item.url | basename }}"
+    checksum: "sha1:{{ item.sha1 }}"
     owner: "{{ minecraft_user }}"
     group: "{{ minecraft_user }}"
     mode: "0640"
+  loop: "{{ minecraft_mods | selectattr('url', 'defined') }}"
+  loop_control:
+    label: "{{ item.url | basename }}"
+  notify: Reiniciar minecraft
 
-- name: Apuntar server.jar a la versión descargada
-  ansible.builtin.file:
-    src: "{{ minecraft_jar_url | basename }}"
-    dest: "{{ minecraft_dir }}/server.jar"
-    state: link
+- name: Copiar los mods incluidos en el rol
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ minecraft_dir }}/mods/{{ item.src | basename }}"
     owner: "{{ minecraft_user }}"
     group: "{{ minecraft_user }}"
+    mode: "0640"
+  loop: "{{ minecraft_mods | selectattr('src', 'defined') }}"
+  loop_control:
+    label: "{{ item.src | basename }}"
+  notify: Reiniciar minecraft
+
+- name: Buscar los mods instalados
+  ansible.builtin.find:
+    paths: "{{ minecraft_dir }}/mods"
+    patterns: "*.jar"
+  register: minecraft_mods_found
+
+- name: Quitar los mods que no están en minecraft_mods
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: >-
+    {{ minecraft_mods_found.files | map(attribute='path') | map('basename')
+       | difference(minecraft_mods | map(attribute='url', default='') | map('basename')
+                    | union(minecraft_mods | map(attribute='src', default='') | map('basename')))
+       | map('regex_replace', '^', minecraft_dir ~ '/mods/') }}
   notify: Reiniciar minecraft
 
 - name: Aceptar el EULA

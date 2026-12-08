@@ -1,5 +1,44 @@
-minecraft_jar_url: "https://fill-data.papermc.io/v1/objects/a0a58f532f08054ea92eb916d3edb6ed3c86429d77175317304f6e995cce9968/paper-26.3-205.jar"
 minecraft_eula: true
+minecraft_memory: 3G
+
+# Forge 1.20.1 necesita Java 17, que Debian 13 no trae: se usa Temurin.
+minecraft_forge_version: "1.20.1-47.4.10"
+minecraft_adoptium_repo: true
+minecraft_java_package: temurin-17-jre
+minecraft_java_bin: /usr/lib/jvm/temurin-17-jre-amd64/bin/java
+
+# Mismas versiones que el cliente (~/.minecraft/mods), sin los mods solo de
+# cliente (AmbientSounds, Embeddium).
+minecraft_mods:
+  - url: "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1MKTLiiG/architectury-9.2.14-forge.jar"
+    sha1: "a52918a500ff421180a1cbd1a0cabee712134ec4"
+  - url: "https://cdn.modrinth.com/data/HXF82T3G/versions/jxUqRzSD/BiomesOPlenty-forge-1.20.1-19.0.0.96.jar"
+    sha1: "f6ffd20b9825c4a69d93af7caed701a60bf804b5"
+  - url: "https://cdn.modrinth.com/data/joEfVgkn/versions/edGQD16r/carryon-forge-1.20.1-2.1.2.7.jar"
+    sha1: "9999714ca3dd2f2401f0396ca44f3b27c3784c4f"
+  - url: "https://cdn.modrinth.com/data/OsZiaDHq/versions/ChKayKur/CreativeCore_FORGE_v2.12.40_mc1.20.1.jar"
+    sha1: "f8b65310e0183630dd00c1ade12f9b6ecd243287"
+  - url: "https://cdn.modrinth.com/data/Fb4jn8m6/versions/NrtzFkZE/FallingTree-1.20.1-4.3.4.jar"
+    sha1: "617b79628fca3968979c1cc5f42edda882a55adb"
+  - url: "https://cdn.modrinth.com/data/s3dmwKy5/versions/pYPZ5MNI/GlitchCore-forge-1.20.1-0.0.1.1.jar"
+    sha1: "bba0b08fe76b28b35243fee53f99d54a18153b53"
+  - url: "https://cdn.modrinth.com/data/nvQzSEkH/versions/xJQHCmWJ/Jade-1.20.1-Forge-11.13.3.jar"
+    sha1: "d08e64e66521d69e083c8525f1fc507f1c202384"
+  - url: "https://cdn.modrinth.com/data/u6dRKJwZ/versions/TrKZlZ0b/jei-1.20.1-forge-15.74.0.227.jar"
+    sha1: "a9f7fb95dc766ff71066e1f374dd9219d22d726a"
+  - url: "https://cdn.modrinth.com/data/guitPqEi/versions/53npfO5m/StorageDrawers-forge-1.20.1-12.15.1.jar"
+    sha1: "9e6f098c376a96b699a1a883719976b0bbea9e20"
+  - url: "https://cdn.modrinth.com/data/kkmrDlKT/versions/zGconCHG/TerraBlender-forge-1.20.1-3.0.1.10.jar"
+    sha1: "b3dbaf1aac31601b9efb19e4c67646750041968a"
+  - url: "https://cdn.modrinth.com/data/4nDndTIl/versions/usRrk3w8/TravellersBootsReloaded-1.20.1-2.1.1-forge.jar"
+    sha1: "cf7904a9fdad98729dec7ea7d6ffc439af34bc46"
+  - url: "https://cdn.modrinth.com/data/1bokaNcj/versions/ETOFR9KA/Xaeros_Minimap_23.4.4_Forge_1.20.jar"
+    sha1: "2f511feae151533eb1ed2981b478485247bdad5f"
+  # No están en Modrinth: CDN de CurseForge (licencia All Rights Reserved, no se versionan).
+  - url: "https://mediafilez.forgecdn.net/files/5375/681/FastLeafDecay-32.jar"
+    sha1: "4a76af4ca71dd9939d3c21206792c0d5f75b93a7"
+  - url: "https://mediafilez.forgecdn.net/files/9084/431/dynamic_lightweight_lights-1.0.0-forge-1.20.1.jar"
+    sha1: "d303295b3bd674623266d28586d911b3054eee98"
 
 minecraft_properties:
   motd: "Homelab"
@@ -9,3 +48,5 @@ minecraft_properties:
   online-mode: "false"
   white-list: "false"
   server-port: "{{ minecraft_port }}"
+  # Mundo nuevo: el de Paper 26.3 (world/) no abre en 1.20.1 y se conserva como respaldo.
+  level-name: "world-forge"
