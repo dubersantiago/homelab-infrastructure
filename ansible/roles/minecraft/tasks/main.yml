@@ -82,6 +82,23 @@
         group: "{{ minecraft_user }}"
         mode: "0640"
 
+    - name: Comprobar si esta versión de Forge ya está instalada
+      ansible.builtin.stat:
+        path: "{{ minecraft_dir }}/libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/unix_args.txt"
+      register: minecraft_forge_installed
+
+    # El instalador y el servidor no caben a la vez en la RAM de la VM.
+    # El handler o la última tarea vuelven a arrancarlo.
+    - name: Detener el servidor antes de instalar Forge
+      ansible.builtin.systemd_service:
+        name: minecraft
+        state: stopped
+      register: minecraft_stop
+      failed_when:
+        - minecraft_stop is failed
+        - "'Could not find the requested service' not in (minecraft_stop.msg | default(''))"
+      when: not minecraft_forge_installed.stat.exists
+
     # Descarga las librerías y el servidor vanilla; genera unix_args.txt.
     - name: Instalar el servidor Forge
       ansible.builtin.command:
