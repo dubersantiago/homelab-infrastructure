@@ -16,8 +16,6 @@ El gestor de contraseñas es **Bitwarden** (plan gratuito personal). Los secreto
 | --- | --- | --- | --- |
 | `terraform.tfvars` (token de Proxmox, contraseñas root de los LXC) | Credential `vars terraform` en Jenkins | Bitwarden + `terraform/proxmox/terraform.tfvars` local | Terraform |
 | Llave privada `~/.ssh/homelab_ed25519` | Portátil | Bitwarden | SSH y Ansible (y Jenkins, pendiente) |
-| `talos/secrets.yaml` | Carpeta local `talos/` (ignorada por git) | **Pendiente: Bitwarden** | `talos/generate.sh` |
-| `talos/_out/talosconfig`, `talos/_out/kubeconfig` | Carpeta local `talos/_out/` (ignorada por git) | Se regeneran con `generate.sh` y `secrets.yaml` | `talosctl`, `kubectl` |
 | State de Terraform | Servidor de Jenkins | Copia manual cifrada | Terraform |
 
 La llave **pública** (`homelab_ed25519.pub`) no es secreta. Va en `vm_ssh_public_key` y cloud-init la instala en las VMs.
@@ -51,12 +49,10 @@ Guardar la copia **cifrada** (por ejemplo con `age` o `gpg`) fuera del servidor,
 ## Verificar que nada sensible está en git
 
 ```bash
-git ls-files talos/
-git log --all --oneline -- talos/secrets.yaml talos/_out/
 git check-ignore -v terraform/proxmox/terraform.tfvars
 ```
 
-`.gitignore` ya excluye: `*.tfvars`, `*.tfstate`, `*.tfplan`, `.env`, `*.pem`, `*.key`, llaves de age/SOPS, `.ssh/`, y en `talos/`: `secrets.yaml` y `_out/`.
+`.gitignore` ya excluye: `*.tfvars`, `*.tfstate`, `*.tfplan`, `.env`, `*.pem`, `*.key`, llaves de age/SOPS y `.ssh/`.
 
 ## Plantilla sin secretos (opcional)
 

@@ -50,29 +50,6 @@ variable "debian_template" {
   type        = string
 }
 
-variable "talos_cp_01_ip" {
-  description = "IP de talos-cp-01 (se configura en Talos, no en Terraform)"
-  type        = string
-}
-
-variable "talos_cp_03_ip" {
-  description = "IP de talos-cp-02 (se configura en Talos, no en Terraform)"
-  type        = string
-  default     = null
-}
-
-variable "talos_worker_01_ip" {
-  description = "IP de talos-worker-01 (se configura en Talos, no en Terraform)"
-  type        = string
-  default     = null
-}
-
-variable "talos_worker_03_ip" {
-  description = "IP de talos-worker-02 (se configura en Talos, no en Terraform)"
-  type        = string
-  default     = null
-}
-
 variable "vm_ssh_public_key" {
   description = "Llave SSH pública que cloud-init instala en las VMs"
   type        = string

@@ -66,7 +66,7 @@ En `local.vms` de `machines.tf`:
   ```
 
 - La plantilla debe estar en el **mismo nodo** que la VM.
-- Con `cloud_init = false` (Talos), `ip` es solo informativa y la IP se configura dentro del sistema operativo.
+- Con `cloud_init = false`, `ip` es solo informativa y la IP se configura dentro del sistema operativo.
 
 ## Agregar un contenedor LXC
 
@@ -87,7 +87,6 @@ El archivo no se versiona (`*.tfvars` está en `.gitignore`). Variables que espe
 | `cloudflare_vm_id`, `cloudflare_ip` | No |
 | `cloudflare_root_password` | **Sí** |
 | `debian_template` | No |
-| `talos_cp_01_ip`, `talos_worker_01_ip` | No |
 | `vm_ssh_public_key` | No (es la llave pública) |
 | `tailscale_ip` | No |
 | `tailscale_root_password` | **Sí** |

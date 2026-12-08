@@ -11,7 +11,6 @@ Documentación de la infraestructura del homelab. Cada archivo describe lo que *
 | [ansible.md](ansible.md) | Estructura, inventario, roles y cómo ejecutarlo |
 | [secretos-y-respaldos.md](secretos-y-respaldos.md) | Dónde vive cada secreto, cómo recuperarlo y qué respaldar |
 | [tailscale.md](tailscale.md) | Contenedor de Tailscale como subnet router para acceso remoto |
-| [kubernetes.md](kubernetes.md) | Cluster Kubernetes sobre Talos: generación de configuraciones |
 
 ## Pendientes generales
 

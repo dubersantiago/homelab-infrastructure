@@ -1,9 +1,0 @@
-# Formatea y monta el disco de datos (scsi1 → /dev/sdb) en /var/mnt/longhorn
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: longhorn            # el nombre define la ruta: /var/mnt/longhorn
-provisioning:
-  diskSelector:
-    match: "!system_disk" # el único disco que no es el de sistema (/dev/sda)
-  minSize: 40GiB          # requerido; también descarta discos pequeños (p. ej. el CD-ROM)
-  grow: true              # crece hasta ocupar todo el disco de datos
