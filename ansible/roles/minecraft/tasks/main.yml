@@ -82,9 +82,11 @@
         group: "{{ minecraft_user }}"
         mode: "0640"
 
+    # El instalador escribe forge-<versión>-server.jar al final; unix_args.txt
+    # aparece al principio y no indica que la instalación terminó.
     - name: Comprobar si esta versión de Forge ya está instalada
       ansible.builtin.stat:
-        path: "{{ minecraft_dir }}/libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/unix_args.txt"
+        path: "{{ minecraft_dir }}/libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/forge-{{ minecraft_forge_version }}-server.jar"
       register: minecraft_forge_installed
 
     # El instalador y el servidor no caben a la vez en la RAM de la VM.
@@ -104,8 +106,8 @@
       ansible.builtin.command:
         cmd: "{{ minecraft_java_bin }} -jar forge-{{ minecraft_forge_version }}-installer.jar --installServer"
         chdir: "{{ minecraft_dir }}"
-        creates: "{{ minecraft_dir }}/libraries/net/minecraftforge/forge/{{ minecraft_forge_version }}/unix_args.txt"
       become_user: "{{ minecraft_user }}"
+      when: not minecraft_forge_installed.stat.exists
       notify: Reiniciar minecraft
 
 - name: Crear la carpeta de mods
